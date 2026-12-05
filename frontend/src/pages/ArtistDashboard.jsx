@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import ProfileSection from "../components/ProfileSection";
+import FlashCatalogManager from "../components/FlashCatalogManager";
 
 export default function ArtistDashboard() {
   const { user, logout, API_BASE } = useAuth();
@@ -64,6 +65,10 @@ export default function ArtistDashboard() {
         {activeTab === "Studio Profile" ? (
           <section style={styles.card}>
             <ProfileSection onProfileSaved={loadDashboard} />
+          </section>
+        ) : activeTab === "Manage Flash Catalog" ? (
+          <section style={styles.card}>
+            <FlashCatalogManager />
           </section>
         ) : (
           <section style={styles.card}>
