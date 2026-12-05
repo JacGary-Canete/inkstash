@@ -1,19 +1,34 @@
 import { useEffect, useState } from "react";
-import { api, money } from "../api";
-import { ui } from "./ui";
+import { api, imageSrc, money } from "../api";
+import { STYLES, styleLabel, ui } from "./ui";
 
 export default function FlashBrowser({ onSelect }) {
   const [designs, setDesigns] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
+  const [style, setStyle] = useState("");
 
   useEffect(() => {
-    api("/client/designs")
-      .then(setDesigns)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, []);
+    let cancelled = false;
+    setLoading(true);
+    api(`/client/designs${style ? `?style=${style}` : ""}`)
+      .then((data) => {
+        if (!cancelled) {
+          setDesigns(data);
+          setError("");
+        }
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [style]);
 
   const q = query.trim().toLowerCase();
   const shown = q
@@ -23,7 +38,15 @@ export default function FlashBrowser({ onSelect }) {
   return (
     <div>
       <h2>Browse Flash Designs</h2>
-      <input style={{ ...ui.input, maxWidth: "340px", marginBottom: "1rem" }} placeholder="Search title, artist or studio" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginBottom: "1rem" }}>
+        <input style={{ ...ui.input, maxWidth: "300px" }} placeholder="Search title, artist or studio" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <select style={{ ...ui.input, maxWidth: "200px" }} value={style} onChange={(e) => setStyle(e.target.value)}>
+          <option value="">All styles</option>
+          {STYLES.map(([code, label]) => (
+            <option key={code} value={code}>{label}</option>
+          ))}
+        </select>
+      </div>
       {error && <p style={ui.error}>{error}</p>}
       {loading ? (
         <p style={ui.muted}>Loading...</p>
@@ -33,7 +56,13 @@ export default function FlashBrowser({ onSelect }) {
         <div style={ui.grid}>
           {shown.map((d) => (
             <div key={d.id} style={ui.card}>
+              {d.imageUrl ? (
+                <img src={imageSrc(d.imageUrl)} alt={d.title} style={ui.thumb} />
+              ) : (
+                <div style={ui.noThumb}>No image</div>
+              )}
               <strong>{d.title}</strong>
+              <p style={ui.muted}>{styleLabel(d.styleCategory) || "No style set"}</p>
               <p style={ui.muted}>{d.description || "No description"}</p>
               <p style={{ margin: "0.25rem 0" }}>{money(d.price)}</p>
               <p style={ui.muted}>
