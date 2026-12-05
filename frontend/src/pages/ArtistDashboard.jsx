@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import ProfileSection from "../components/ProfileSection";
 import FlashCatalogManager from "../components/FlashCatalogManager";
+import ScheduleManager from "../components/ScheduleManager";
 
 export default function ArtistDashboard() {
   const { user, logout, API_BASE } = useAuth();
@@ -69,6 +70,10 @@ export default function ArtistDashboard() {
         ) : activeTab === "Manage Flash Catalog" ? (
           <section style={styles.card}>
             <FlashCatalogManager />
+          </section>
+        ) : activeTab === "Availability Calendar" ? (
+          <section style={styles.card}>
+            <ScheduleManager />
           </section>
         ) : (
           <section style={styles.card}>
