@@ -26,6 +26,13 @@ public class FlashDesign {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "style_category", length = 30)
+    private FlashStyle styleCategory;
+
+    @Column(name = "image_path", length = 100)
+    private String imagePath;
+
     @Column(nullable = false)
     private boolean available = true;
 
@@ -50,6 +57,10 @@ public class FlashDesign {
     public void setDescription(String description) { this.description = description; }
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
+    public FlashStyle getStyleCategory() { return styleCategory; }
+    public void setStyleCategory(FlashStyle styleCategory) { this.styleCategory = styleCategory; }
+    public String getImagePath() { return imagePath; }
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
     public boolean isAvailable() { return available; }
     public void setAvailable(boolean available) { this.available = available; }
     public Instant getCreatedAt() { return createdAt; }

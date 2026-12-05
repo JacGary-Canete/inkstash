@@ -4,6 +4,7 @@ import com.inkstash.dto.FlashDesignRequest;
 import com.inkstash.dto.FlashDesignResponse;
 import com.inkstash.model.ArtistProfile;
 import com.inkstash.model.FlashDesign;
+import com.inkstash.model.FlashStyle;
 import com.inkstash.model.Role;
 import com.inkstash.model.User;
 import com.inkstash.repository.ArtistProfileRepository;
@@ -11,6 +12,7 @@ import com.inkstash.repository.FlashDesignRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -20,11 +22,14 @@ public class FlashDesignService {
 
     private final FlashDesignRepository designRepository;
     private final ArtistProfileRepository artistProfileRepository;
+    private final ImageStorageService imageStorage;
 
     public FlashDesignService(FlashDesignRepository designRepository,
-                              ArtistProfileRepository artistProfileRepository) {
+                              ArtistProfileRepository artistProfileRepository,
+                              ImageStorageService imageStorage) {
         this.designRepository = designRepository;
         this.artistProfileRepository = artistProfileRepository;
+        this.imageStorage = imageStorage;
     }
 
     @Transactional(readOnly = true)
@@ -35,10 +40,12 @@ public class FlashDesignService {
     }
 
     @Transactional(readOnly = true)
-    public List<FlashDesignResponse> browseAvailable(User client) {
+    public List<FlashDesignResponse> browseAvailable(User client, FlashStyle style) {
         requireRole(client, Role.CLIENT);
-        return designRepository.findByAvailableTrueOrderByCreatedAtDesc()
-                .stream().map(this::toResponse).toList();
+        List<FlashDesign> designs = style == null
+                ? designRepository.findByAvailableTrueOrderByCreatedAtDesc()
+                : designRepository.findByAvailableTrueAndStyleCategoryOrderByCreatedAtDesc(style);
+        return designs.stream().map(this::toResponse).toList();
     }
 
     @Transactional
@@ -67,8 +74,22 @@ public class FlashDesignService {
     }
 
     @Transactional
+    public FlashDesignResponse uploadImage(User artist, Long id, MultipartFile file) {
+        FlashDesign design = requireOwned(artist, id);
+        String newName = imageStorage.store(file);
+        String oldName = design.getImagePath();
+        design.setImagePath(newName);
+        FlashDesign saved = designRepository.save(design);
+        if (oldName != null) imageStorage.deleteQuietly(oldName);
+        return toResponse(saved);
+    }
+
+    @Transactional
     public void delete(User artist, Long id) {
-        designRepository.delete(requireOwned(artist, id));
+        FlashDesign design = requireOwned(artist, id);
+        String imageName = design.getImagePath();
+        designRepository.delete(design);
+        if (imageName != null) imageStorage.deleteQuietly(imageName);
     }
 
     FlashDesign requireOwned(User artist, Long id) {
@@ -86,6 +107,7 @@ public class FlashDesignService {
         String description = req.description() == null ? null : req.description().trim();
         design.setDescription(description == null || description.isEmpty() ? null : description);
         design.setPrice(req.price());
+        design.setStyleCategory(req.styleCategory());
     }
 
     private void requireRole(User user, Role role) {
@@ -99,8 +121,10 @@ public class FlashDesignService {
 
     private FlashDesignResponse toResponse(FlashDesign d) {
         ArtistProfile profile = artistProfileRepository.findByUserId(d.getArtist().getId()).orElse(null);
+        String imageUrl = d.getImagePath() == null ? null : "/api/images/" + d.getImagePath();
         return new FlashDesignResponse(
-                d.getId(), d.getTitle(), d.getDescription(), d.getPrice(), d.isAvailable(),
+                d.getId(), d.getTitle(), d.getDescription(), d.getPrice(),
+                d.getStyleCategory(), imageUrl, d.isAvailable(),
                 d.getArtist().getId(), d.getArtist().getFullName(),
                 profile != null ? profile.getStudioName() : null,
                 profile != null ? profile.getDepositPercent() : null,
