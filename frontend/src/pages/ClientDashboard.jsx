@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import ProfileSection from "../components/ProfileSection";
+import FlashBrowser from "../components/FlashBrowser";
 
 export default function ClientDashboard() {
   const { user, logout, API_BASE } = useAuth();
@@ -60,6 +61,10 @@ export default function ClientDashboard() {
         {activeTab === "Account Settings" ? (
           <section style={styles.card}>
             <ProfileSection />
+          </section>
+        ) : activeTab === "Browse Flash Designs" ? (
+          <section style={styles.card}>
+            <FlashBrowser />
           </section>
         ) : (
           <section style={styles.card}>
