@@ -2,6 +2,7 @@ package com.inkstash.controller;
 
 import com.inkstash.dto.*;
 import com.inkstash.model.User;
+import com.inkstash.service.BookingService;
 import com.inkstash.service.ScheduleService;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -19,9 +20,11 @@ import java.util.List;
 public class ScheduleController {
 
     private final ScheduleService service;
+    private final BookingService bookingService;
 
-    public ScheduleController(ScheduleService service) {
+    public ScheduleController(ScheduleService service, BookingService bookingService) {
         this.service = service;
+        this.bookingService = bookingService;
     }
 
     @GetMapping("/artist/schedule")
@@ -56,6 +59,6 @@ public class ScheduleController {
     public ResponseEntity<List<SlotDto>> slots(
             @PathVariable Long artistId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        return ResponseEntity.ok(service.slotsFor(artistId, date));
+        return ResponseEntity.ok(bookingService.availableSlots(artistId, date));
     }
 }

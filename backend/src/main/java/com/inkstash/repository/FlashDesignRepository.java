@@ -9,4 +9,5 @@ public interface FlashDesignRepository extends JpaRepository<FlashDesign, Long> 
     List<FlashDesign> findByArtistIdOrderByCreatedAtDesc(Long artistId);
     List<FlashDesign> findByAvailableTrueOrderByCreatedAtDesc();
     List<FlashDesign> findByAvailableTrueAndStyleCategoryOrderByCreatedAtDesc(FlashStyle styleCategory);
+    boolean existsByIdAndAvailableTrue(Long id);
 }
