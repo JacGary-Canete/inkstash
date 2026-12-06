@@ -30,4 +30,22 @@ export async function uploadImage(designId, file) {
 export const imageSrc = (url) => (url ? `${API_ORIGIN}${url}` : null);
 
 export const money = (n) =>
-  Number(n).toLocaleString(undefined, { style: "currency", currency: "USD" });
+  Number(n).toLocaleString("en-PH", { style: "currency", currency: "PHP" });
+
+export function todayLocal() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export const fmtDateTime = (iso) =>
+  new Date(iso).toLocaleString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+export const fmtTime = (iso) =>
+  new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });

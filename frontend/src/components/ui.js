@@ -27,3 +27,11 @@ export const ui = {
   thumb: { width: "100%", height: "180px", objectFit: "cover", borderRadius: "6px", marginBottom: "0.6rem", background: "#111", display: "block" },
   noThumb: { width: "100%", height: "180px", borderRadius: "6px", marginBottom: "0.6rem", background: "#111", display: "flex", alignItems: "center", justifyContent: "center", color: "#52525b", fontSize: "0.85rem" },
 };
+
+export const STATUS = {
+  PENDING_PAYMENT: ["Awaiting deposit", "#a16207"],
+  CONFIRMED: ["Confirmed", "#166534"],
+  COMPLETED: ["Completed", "#1d4ed8"],
+  CANCELLED: ["Cancelled", "#52525b"],
+  EXPIRED: ["Expired", "#52525b"],
+};
