@@ -137,7 +137,7 @@ export default function FlashCatalogManager() {
         <input style={ui.input} value={form.title} maxLength={120} onChange={(e) => setForm({ ...form, title: e.target.value })} />
         <label style={{ ...ui.label, marginTop: "0.6rem" }}>Description</label>
         <textarea style={{ ...ui.input, minHeight: "70px" }} value={form.description} maxLength={1000} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        <label style={{ ...ui.label, marginTop: "0.6rem" }}>Price (USD)</label>
+        <label style={{ ...ui.label, marginTop: "0.6rem" }}>Price (PHP)</label>
         <input style={ui.input} type="number" step="0.01" min="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
         <label style={{ ...ui.label, marginTop: "0.6rem" }}>Style category</label>
         <select style={ui.input} value={form.styleCategory} onChange={(e) => setForm({ ...form, styleCategory: e.target.value })}>
