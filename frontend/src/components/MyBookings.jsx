@@ -27,6 +27,7 @@ export default function MyBookings() {
   const [bookings, setBookings] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [payingId, setPayingId] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -50,6 +51,18 @@ export default function MyBookings() {
       load();
     } catch (e) {
       setError(e.message);
+    }
+  }
+
+  async function pay(b) {
+    setPayingId(b.id);
+    try {
+      const { checkoutUrl } = await api(`/client/bookings/${b.id}/checkout`, { method: "POST" });
+      window.location.assign(checkoutUrl);
+    } catch (e) {
+      setError(e.message);
+      setPayingId(null);
+      load();
     }
   }
 
@@ -87,6 +100,9 @@ export default function MyBookings() {
                       Slot held for <Countdown until={b.lockExpiresAt} onExpire={load} />
                     </p>
                     <div style={ui.row}>
+                      <button style={ui.primary} disabled={payingId !== null} onClick={() => pay(b)}>
+                        {payingId === b.id ? "Opening checkout..." : "Pay deposit"}
+                      </button>
                       <button style={ui.danger} onClick={() => cancel(b)}>Cancel booking</button>
                     </div>
                   </>
