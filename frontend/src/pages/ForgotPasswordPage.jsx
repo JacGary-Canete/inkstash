@@ -34,23 +34,13 @@ export default function ForgotPasswordPage() {
     <div style={styles.container}>
       <form onSubmit={handleSubmit} style={styles.card}>
         <h2>Forgot Password</h2>
-        <p style={styles.subtext}>Enter your registered email to generate a password reset link.</p>
+        <p style={styles.subtext}>Enter your registered email and we will email you a password reset link.</p>
 
         {error && <div style={styles.error}>{error}</div>}
         {result && (
           <div style={styles.success}>
             <p style={{ margin: 0 }}>{result.message}</p>
-            {result.resetToken && (
-              <p style={{ marginTop: "0.6rem", wordBreak: "break-all" }}>
-                <strong>Reset Link:</strong>{" "}
-                <Link
-                  to={`/reset-password?token=${encodeURIComponent(result.resetToken)}`}
-                  style={{ color: "#fda4af" }}
-                >
-                  Reset Password Now
-                </Link>
-              </p>
-            )}
+            <p style={{ margin: "0.6rem 0 0" }}>Check your inbox (and spam folder). The link expires in 15 minutes.</p>
           </div>
         )}
 
