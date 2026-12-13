@@ -41,6 +41,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/images/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/sandbox/**").permitAll()
+                // Provider callbacks: authenticated by callback token + API re-check, not by login.
+                .requestMatchers(HttpMethod.POST, "/api/webhooks/**").permitAll()
                 .requestMatchers("/api/artist/**").hasRole("ARTIST")
                 .requestMatchers("/api/client/**").hasRole("CLIENT")
                 // Let Spring Boot's /error forward through, so unexpected errors reach the
