@@ -6,6 +6,8 @@ import com.inkstash.model.BookingStatus;
 import com.inkstash.model.User;
 import com.inkstash.payment.PaymentGateway;
 import com.inkstash.repository.BookingRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,8 @@ import java.time.Instant;
 
 @Service
 public class PaymentService {
+
+    private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
 
     private final BookingRepository bookings;
     private final PaymentGateway gateway;
@@ -48,12 +52,18 @@ public class PaymentService {
         }
 
         long centavos = b.getDepositAmount().setScale(2, RoundingMode.HALF_UP).movePointRight(2).longValueExact();
-        PaymentGateway.Session session = gateway.createSession(
-                centavos,
-                "Deposit: " + b.getDesign().getTitle(),
-                "booking-" + b.getId(),
-                frontendUrl + "/payment/return?booking=" + b.getId(),
-                frontendUrl + "/payment/cancelled?booking=" + b.getId());
+        PaymentGateway.Session session;
+        try {
+            session = gateway.createSession(
+                    centavos,
+                    "Deposit: " + b.getDesign().getTitle(),
+                    "booking-" + b.getId(),
+                    frontendUrl + "/payment/return?booking=" + b.getId(),
+                    frontendUrl + "/payment/cancelled?booking=" + b.getId());
+        } catch (RuntimeException e) {
+            log.warn("Payment gateway failed to create a session for booking {}", b.getId(), e);
+            throw gatewayUnavailable();
+        }
 
         b.setCheckoutSessionId(session.id());
         bookings.save(b);
@@ -72,7 +82,14 @@ public class PaymentService {
             if (b.getCheckoutSessionId() == null) {
                 throw conflict("No payment has been started for this booking");
             }
-            if (!gateway.isPaid(b.getCheckoutSessionId())) {
+            boolean paid;
+            try {
+                paid = gateway.isPaid(b.getCheckoutSessionId());
+            } catch (RuntimeException e) {
+                log.warn("Payment gateway failed to report status for booking {}", bookingId, e);
+                throw gatewayUnavailable();
+            }
+            if (!paid) {
                 throw conflict("The payment has not been completed yet");
             }
             if (!settlement.markPaid(bookingId)) {
@@ -95,5 +112,11 @@ public class PaymentService {
 
     private static ResponseStatusException conflict(String message) {
         return new ResponseStatusException(HttpStatus.CONFLICT, message);
+    }
+
+    /** The provider's own error stays in the server log; the client gets a plain message. */
+    private static ResponseStatusException gatewayUnavailable() {
+        return new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                "The payment provider is unavailable right now. Please try again in a moment");
     }
 }
