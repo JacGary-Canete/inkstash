@@ -7,6 +7,7 @@ import com.inkstash.repository.BookingRepository;
 import com.inkstash.repository.FlashDesignRepository;
 import com.inkstash.repository.UserRepository;
 import jakarta.persistence.EntityManager;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -27,13 +28,16 @@ public class PaymentSettlementService {
     private final FlashDesignRepository designs;
     private final UserRepository users;
     private final EntityManager em;
+    private final ApplicationEventPublisher events;
 
     public PaymentSettlementService(BookingRepository bookings, FlashDesignRepository designs,
-                                    UserRepository users, EntityManager em) {
+                                    UserRepository users, EntityManager em,
+                                    ApplicationEventPublisher events) {
         this.bookings = bookings;
         this.designs = designs;
         this.users = users;
         this.em = em;
+        this.events = events;
     }
 
     /**
@@ -71,6 +75,8 @@ public class PaymentSettlementService {
         design.setAvailable(false); // FR-003: a booked flash design leaves the catalog
         designs.save(design);
         bookings.save(b);
+        // First (and only) transition to CONFIRMED: email goes out after commit.
+        events.publishEvent(new BookingConfirmedEvent(b.getId()));
         return true;
     }
 
