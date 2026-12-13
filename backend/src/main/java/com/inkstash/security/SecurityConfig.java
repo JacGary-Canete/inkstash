@@ -1,5 +1,6 @@
 package com.inkstash.security;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -42,6 +43,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/sandbox/**").permitAll()
                 .requestMatchers("/api/artist/**").hasRole("ARTIST")
                 .requestMatchers("/api/client/**").hasRole("CLIENT")
+                // Let Spring Boot's /error forward through, so unexpected errors reach the
+                // client as a 500 JSON instead of being re-blocked as 403.
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
