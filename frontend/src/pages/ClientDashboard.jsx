@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import ProfileSection from "../components/ProfileSection";
 import FlashBrowser from "../components/FlashBrowser";
+import BookingPanel from "../components/BookingPanel";
+import MyBookings from "../components/MyBookings";
 
 export default function ClientDashboard() {
   const { user, logout, API_BASE } = useAuth();
@@ -10,6 +12,7 @@ export default function ClientDashboard() {
   const [dashboardData, setDashboardData] = useState(null);
   const [activeTab, setActiveTab] = useState("Browse Flash Designs");
   const [rbacStatus, setRbacStatus] = useState("");
+  const [bookingDesign, setBookingDesign] = useState(null);
 
   useEffect(() => {
     fetch(`${API_BASE}/client/dashboard`, { credentials: "include" })
@@ -64,7 +67,22 @@ export default function ClientDashboard() {
           </section>
         ) : activeTab === "Browse Flash Designs" ? (
           <section style={styles.card}>
-            <FlashBrowser />
+            {bookingDesign ? (
+              <BookingPanel
+                design={bookingDesign}
+                onClose={() => setBookingDesign(null)}
+                onBooked={() => {
+                  setBookingDesign(null);
+                  setActiveTab("My Bookings");
+                }}
+              />
+            ) : (
+              <FlashBrowser onSelect={setBookingDesign} />
+            )}
+          </section>
+        ) : activeTab === "My Bookings" ? (
+          <section style={styles.card}>
+            <MyBookings />
           </section>
         ) : (
           <section style={styles.card}>

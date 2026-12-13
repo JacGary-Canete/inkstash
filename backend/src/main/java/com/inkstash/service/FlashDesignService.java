@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import com.inkstash.repository.BookingRepository;
 
 import java.util.List;
 
@@ -23,13 +24,16 @@ public class FlashDesignService {
     private final FlashDesignRepository designRepository;
     private final ArtistProfileRepository artistProfileRepository;
     private final ImageStorageService imageStorage;
+    private final BookingRepository bookingRepository;
 
     public FlashDesignService(FlashDesignRepository designRepository,
                               ArtistProfileRepository artistProfileRepository,
-                              ImageStorageService imageStorage) {
+                              ImageStorageService imageStorage,
+                              BookingRepository bookingRepository) {
         this.designRepository = designRepository;
         this.artistProfileRepository = artistProfileRepository;
         this.imageStorage = imageStorage;
+        this.bookingRepository = bookingRepository;
     }
 
     @Transactional(readOnly = true)
@@ -87,6 +91,10 @@ public class FlashDesignService {
     @Transactional
     public void delete(User artist, Long id) {
         FlashDesign design = requireOwned(artist, id);
+        if (bookingRepository.existsByDesignId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This design has bookings and cannot be deleted. Mark it unavailable instead");
+        }
         String imageName = design.getImagePath();
         designRepository.delete(design);
         if (imageName != null) imageStorage.deleteQuietly(imageName);
