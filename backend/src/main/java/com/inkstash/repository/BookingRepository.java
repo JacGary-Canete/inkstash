@@ -9,10 +9,13 @@ import org.springframework.data.repository.query.Param;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> findByClientIdOrderByCreatedAtDesc(Long clientId);
+
+    Optional<Booking> findByCheckoutSessionId(String checkoutSessionId);
 
     List<Booking> findByArtistIdOrderByStartTimeDesc(Long artistId);
 
