@@ -6,6 +6,8 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ArtistDashboard from "./pages/ArtistDashboard";
 import ClientDashboard from "./pages/ClientDashboard";
+import PaymentReturnPage from "./pages/PaymentReturnPage";
+import PaymentCancelledPage from "./pages/PaymentCancelledPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
@@ -31,6 +33,23 @@ export default function App() {
             element={
               <ProtectedRoute allowedRole="CLIENT">
                 <ClientDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/payment/return"
+            element={
+              <ProtectedRoute allowedRole="CLIENT">
+                <PaymentReturnPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/payment/cancelled"
+            element={
+              <ProtectedRoute allowedRole="CLIENT">
+                <PaymentCancelledPage />
               </ProtectedRoute>
             }
           />
